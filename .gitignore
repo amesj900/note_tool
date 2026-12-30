@@ -1,0 +1,22 @@
+node_modules/
+out/
+release/
+*.exe
+*.zip
+*.log
+*.tmp
+.env
+.env.*
+.npmrc
+Thumbs.db
+.DS_Store
+
+# Local notebooks, attachments, settings and app data
+*.md
+!/README.md
+.board.json*
+.bookboard/
+assets/
+notes/
+userData/
+config.json

@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.ico binary
+# The bundled editor includes literal tabs and spaces in multiline strings.
+dist/app.js linguist-generated=true whitespace=-blank-at-eol
+dist/app.css linguist-generated=true

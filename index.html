@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' note: https: data:; connect-src 'self'">
+<title>書板筆記</title><link rel="stylesheet" href="dist/app.css"></head>
+<body>
+<aside id="side">
+  <div class="side-top"><input id="search" type="search" placeholder="搜尋所有筆記" aria-label="搜尋所有筆記"></div>
+  <nav id="tree" aria-label="主題與筆記"></nav>
+  <div class="side-foot"><button id="theme"></button><button id="folder">筆記資料夾</button></div>
+</aside>
+<div id="main">
+  <section id="boardview">
+    <header class="bar"><button class="icon" data-toggle-side title="開關側欄"></button><div id="crumbs"></div><span class="grow"></span><button class="termbtn">終端機</button></header>
+    <div id="board" tabindex="0" aria-label="白板">
+      <div id="world"><svg id="links"><defs><marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0.8 L9 5 L0 9.2 z" fill="context-stroke"/></marker></defs><g id="linkg"></g></svg><div id="items"></div></div>
+      <div id="marquee" hidden></div><div id="empty" hidden></div><div id="pop" class="pop" hidden></div>
+      <div id="tools"></div>
+    </div>
+  </section>
+  <section id="noteview" hidden>
+    <header class="bar"><button class="icon" data-toggle-side title="開關側欄"></button><button id="back" title="回到白板 (Esc)"></button><input id="title" aria-label="筆記名稱" spellcheck="false"><span id="saved" role="status"></span><span class="grow"></span><div id="modes" class="seg"></div><button class="termbtn">終端機</button></header>
+    <div id="ribbon"></div>
+    <div id="panes"><div id="cm"></div><article id="preview" class="md" tabindex="0"></article></div>
+  </section>
+</div>
+<div id="split" hidden></div>
+<section id="term" hidden aria-label="終端機"><header id="termbar"></header><div id="termbody"></div></section>
+<div id="toast" role="status" hidden></div>
+<script src="dist/app.js"></script>
+</body></html>
