@@ -1,0 +1,18 @@
+# BookBoard
+
+> A local-first Markdown notebook for Windows with a visual whiteboard, integrated terminal, editable AI prompts and an optional read-only Model Context Protocol server.
+
+The public repository is amesj900/note_tool. The desktop application starts in English and also supports Traditional Chinese. Notes stay in a user-selected folder. The MCP server uses stdio and exposes list_notes, search_notes and read_note for a configured directory.
+
+## Documentation
+
+- [Overview and Windows installation](https://raw.githubusercontent.com/amesj900/note_tool/main/README.md)
+- [AI prompts, MCP configuration, data scope and tool reference](https://raw.githubusercontent.com/amesj900/note_tool/main/docs/ai.md)
+- [Traditional Chinese guide](https://raw.githubusercontent.com/amesj900/note_tool/main/docs/zh-Hant.md)
+
+## Integration examples
+
+- [Version 1 prompt template](https://raw.githubusercontent.com/amesj900/note_tool/main/examples/action-items.json)
+- [MCP tool schemas and server entry point](https://raw.githubusercontent.com/amesj900/note_tool/main/mcp/server.mjs)
+- [Read-only Markdown access](https://raw.githubusercontent.com/amesj900/note_tool/main/mcp/notebook.mjs)
+- [Client and server integration test](https://raw.githubusercontent.com/amesj900/note_tool/main/test/mcp.test.mjs)

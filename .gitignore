@@ -14,6 +14,8 @@ Thumbs.db
 # Local notebooks, attachments, settings and app data
 *.md
 !/README.md
+!/docs/ai.md
+!/docs/zh-Hant.md
 .board.json*
 .bookboard/
 assets/

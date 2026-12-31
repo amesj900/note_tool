@@ -14,6 +14,8 @@ if (!app.requestSingleInstanceLock()) app.quit();
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'note', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
+const chinese = process.argv.includes('--zh-hant');
+const label = (en, zh) => chinese ? zh : en;
 const BOARD = '.board.json';
 const COLORS = ['ink', 'teal', 'moss', 'mustard', 'brick', 'plum'];
 const IMG = /\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i;
@@ -36,7 +38,7 @@ function writeAtomic(file, data) {
 }
 function abs(rel = '') {
   const p = path.resolve(ROOT, String(rel));
-  if (p !== path.resolve(ROOT) && !p.startsWith(path.resolve(ROOT) + path.sep)) throw new Error('路徑超出筆記資料夾');
+  if (p !== path.resolve(ROOT) && !p.startsWith(path.resolve(ROOT) + path.sep)) throw new Error(label('Path is outside the notes folder', '路徑超出筆記資料夾'));
   return p;
 }
 const relOf = p => path.relative(ROOT, p).split(path.sep).join('/');
@@ -127,7 +129,7 @@ function tree(rel = '') {
 }
 
 const h = (name, fn) => ipcMain.handle(name, (e, ...a) => fn(...a));
-h('init', () => ({ root: ROOT, platform: process.platform, settings: cfg.ui || {} }));
+h('init', () => ({ root: ROOT, mcpScript: path.join(__dirname, 'mcp', 'server.mjs'), platform: process.platform, settings: cfg.ui || {} }));
 h('settings', ui => { cfg.ui = { ...cfg.ui, ...ui }; saveCfg(); });
 h('tree', () => tree());
 h('board:load', rel => { const b = readBoard(rel); return withMeta(rel, b); });
@@ -141,8 +143,8 @@ ipcMain.on('flush', (e, jobs) => {
 h('create', (dir, type, title, at) => {
   const b = readBoard(dir), d = abs(dir);
   let name;
-  if (type === 'note') { name = freeName(d, safeName(title, '未命名筆記'), '.md'); fs.writeFileSync(path.join(d, name), ''); }
-  else { name = freeName(d, safeName(title, '未命名主題')); fs.mkdirSync(path.join(d, name)); }
+  if (type === 'note') { name = freeName(d, safeName(title, label('Untitled note', '未命名筆記')), '.md'); fs.writeFileSync(path.join(d, name), ''); }
+  else { name = freeName(d, safeName(title, label('Untitled topic', '未命名主題'))); fs.mkdirSync(path.join(d, name)); }
   const it = newItem(b, type, name, at);
   b.items.push(it); writeBoard(dir, b);
   return { id: it.id, path: join(dir, name) };
@@ -161,7 +163,7 @@ h('rename', (rel, title) => {
 h('move', (rel, dest) => {
   const dir = parentOf(rel), old = baseOf(rel);
   if (dir === dest) return rel;
-  if (dest === rel || dest.startsWith(rel + '/')) throw new Error('不能把主題移到它自己裡面');
+  if (dest === rel || dest.startsWith(rel + '/')) throw new Error(label('Cannot move a topic into itself', '不能把主題移到它自己裡面'));
   const src = abs(rel), isNote = fs.statSync(src).isFile(), d = abs(dest);
   const from = readBoard(dir), to = readBoard(dest);
   const type = isNote ? 'note' : 'topic';
@@ -190,7 +192,7 @@ h('move', (rel, dest) => {
   writeBoard(dir, from);
   return join(dest, name);
 });
-h('trash', async rel => { if (!rel) throw new Error('無法刪除主白板'); await shell.trashItem(abs(rel)); });
+h('trash', async rel => { if (!rel) throw new Error(label('Cannot delete the home board', '無法刪除主白板')); await shell.trashItem(abs(rel)); });
 h('search', q => {
   q = q.toLowerCase(); const out = [];
   (function walk(rel) {
@@ -209,21 +211,21 @@ h('search', q => {
 });
 h('asset', (dir, name, bytes) => {
   const p = path.parse(path.basename(name || 'image.png'));
-  if (!IMG.test(p.ext)) throw new Error('只支援圖片檔');
+  if (!IMG.test(p.ext)) throw new Error(label('Choose an image file', '只支援圖片檔'));
   const d = path.join(abs(dir), 'assets'); fs.mkdirSync(d, { recursive: true });
   const n = freeName(d, safeName(p.name, 'image'), p.ext.toLowerCase());
   fs.writeFileSync(path.join(d, n), Buffer.from(bytes));
   return 'assets/' + encodeURIComponent(n).replace(/[()]/g, c => '%' + c.charCodeAt(0).toString(16));
 });
 h('import', async dir => {
-  const r = await dialog.showOpenDialog(win, { title: '匯入 Markdown 檔', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Markdown', extensions: ['md', 'markdown', 'txt'] }] });
-  for (const f of r.filePaths) fs.copyFileSync(f, path.join(abs(dir), freeName(abs(dir), safeName(path.parse(f).name, '匯入'), '.md')));
+  const r = await dialog.showOpenDialog(win, { title: label('Import Markdown', '匯入 Markdown 檔'), properties: ['openFile', 'multiSelections'], filters: [{ name: 'Markdown', extensions: ['md', 'markdown', 'txt'] }] });
+  for (const f of r.filePaths) fs.copyFileSync(f, path.join(abs(dir), freeName(abs(dir), safeName(path.parse(f).name, label('Import', '匯入')), '.md')));
   if (r.filePaths.length) writeBoard(dir, readBoard(dir));
   return r.filePaths.length;
 });
 h('reveal', rel => rel ? shell.showItemInFolder(abs(rel)) : shell.openPath(ROOT));
 h('chooseRoot', async () => {
-  const r = await dialog.showOpenDialog(win, { title: '選擇筆記存放的資料夾', defaultPath: ROOT, properties: ['openDirectory', 'createDirectory'] });
+  const r = await dialog.showOpenDialog(win, { title: label('Choose a notes folder', '選擇筆記存放的資料夾'), defaultPath: ROOT, properties: ['openDirectory', 'createDirectory'] });
   if (r.canceled) return false;
   cfg.root = ROOT = r.filePaths[0]; saveCfg(); return true;
 });
@@ -238,12 +240,12 @@ h('term:shells', () => new Promise(res => {
   if (process.platform !== 'win32') return res([{ id: 'bash', label: 'Bash', kind: 'ps' }]);
   const list = [{ id: 'powershell', label: 'PowerShell', kind: 'ps' }];
   if (which('pwsh.exe')) list.push({ id: 'pwsh', label: 'PowerShell 7', kind: 'ps' });
-  list.push({ id: 'cmd', label: '命令提示字元', kind: 'cmd' });
+  list.push({ id: 'cmd', label: label('Command Prompt', '命令提示字元'), kind: 'cmd' });
   execFile('wsl.exe', ['-l', '-q'], { encoding: 'buffer', timeout: 6000, windowsHide: true }, (err, out) => {
     if (!err && out) {
       const s = (out.includes(0) ? out.toString('utf16le') : out.toString('utf8')).replace(/\uFEFF/g, '');
       const ds = s.split(/\r?\n/).map(x => x.trim()).filter(x => x && !/^docker-desktop/.test(x));
-      for (const d of ds) list.push({ id: 'wsl:' + d, label: ds.length > 1 ? 'WSL：' + d : 'WSL', kind: 'wsl' });
+      for (const d of ds) list.push({ id: 'wsl:' + d, label: ds.length > 1 ? 'WSL · ' + d : 'WSL', kind: 'wsl' });
     }
     res(list);
   });
@@ -278,7 +280,7 @@ function createWindow() {
   const dark = cfg.ui?.theme === 'dark';
   win = new BrowserWindow({
     width: cfg.win?.width || 1360, height: cfg.win?.height || 860, minWidth: 760, minHeight: 520,
-    backgroundColor: dark ? '#22302C' : '#F6F9FA', title: '書板筆記', icon: path.join(__dirname, 'build', 'icon.png'), show: false,
+    backgroundColor: dark ? '#22302C' : '#F6F9FA', title: label('BookBoard', '書板筆記'), icon: path.join(__dirname, 'build', 'icon.png'), show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false }
   });
   if (cfg.win?.max) win.maximize();
@@ -287,7 +289,7 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F12') win.webContents.toggleDevTools(); });
-  win.loadFile('index.html');
+  win.loadFile('index.html', { query: { lang: chinese ? 'zh-Hant' : 'en' } });
 }
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => {
@@ -295,7 +297,7 @@ app.whenReady().then(() => {
   loadCfg();
   try { ensureRoot(); }
   catch (e) {
-    dialog.showErrorBox('無法使用筆記資料夾', `${ROOT}\n${e.message}\n\n這次會改用使用者資料夾下的「BookBoard-Clean」。`);
+    dialog.showErrorBox(label('Unable to open the notes folder', '無法使用筆記資料夾'), `${ROOT}\n${e.message}\n\n${label('Using BookBoard-Clean in your home folder instead.', '這次會改用使用者資料夾下的「BookBoard-Clean」。')}`);
     ROOT = path.join(os.homedir(), 'BookBoard-Clean'); ensureRoot();
   }
   protocol.handle('note', req => {

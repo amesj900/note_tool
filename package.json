@@ -1,20 +1,47 @@
 {
   "name": "bookboard-clean",
-  "productName": "書板筆記",
-  "version": "1.0.0",
-  "description": "白板式 Markdown 筆記，內建終端機",
+  "productName": "BookBoard",
+  "version": "1.1.0",
+  "description": "Local-first Markdown notes for Windows with a visual whiteboard, integrated terminal, customizable AI prompts and a read-only MCP server.",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "start:zh": "electron . --zh-hant",
+    "test": "node --test test/mcp.test.mjs",
+    "test:desktop": "node scripts/test-desktop.cjs",
+    "mcp": "node mcp/server.mjs"
   },
   "engines": {
     "node": ">=22.12.0"
   },
   "license": "MIT",
   "dependencies": {
-    "node-pty": "1.1.0"
+    "@modelcontextprotocol/server": "2.6.0",
+    "node-pty": "1.1.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "electron": "45.8.2"
-  }
+    "@modelcontextprotocol/client": "2.6.0",
+    "electron": "45.8.2",
+    "playwright-core": "1.62.1"
+  },
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amesj900/note_tool.git"
+  },
+  "homepage": "https://github.com/amesj900/note_tool#readme",
+  "keywords": [
+    "markdown",
+    "note-taking",
+    "whiteboard",
+    "knowledge-base",
+    "local-first",
+    "electron",
+    "windows",
+    "mcp-server",
+    "model-context-protocol",
+    "ai-tools",
+    "terminal"
+  ]
 }

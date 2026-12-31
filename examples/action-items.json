@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "name": "Extract action items",
+  "instruction": "Turn decisions and next steps into Markdown checkboxes. Keep dates and owners when the source gives them. Leave missing details unspecified."
+}
